@@ -1,5 +1,6 @@
 from .error import *
 from .token import *
+from .state import *
 from typing import Callable
 
 class Lexer():        
@@ -12,60 +13,59 @@ class Lexer():
         self.lexems.append((lexem_sot, token))
         
     def populate_lexems(self):
-        self.add_lexem(lambda w: w == "<=", TOK.LTE)
-        self.add_lexem(lambda w: w == ">=", TOK.GTE)
-        self.add_lexem(lambda w: w == "==", TOK.EQ)
-        self.add_lexem(lambda w: w == "!=", TOK.NEQ)
-        self.add_lexem(lambda w: w == ".=", TOK.DOT_EQ)
-        self.add_lexem(lambda w: w == "+=", TOK.PLUS_EQ)
-        self.add_lexem(lambda w: w == "-=", TOK.MINUS_EQ)
-        self.add_lexem(lambda w: w == "*=", TOK.MUL_EQ)
-        self.add_lexem(lambda w: w == "/=", TOK.DIV_EQ)
-        self.add_lexem(lambda w: w == "%=", TOK.MOD_EQ)
-        self.add_lexem(lambda w: w == "^=", TOK.POW_EQ)
-        self.add_lexem(lambda w: w == "<<", TOK.BIT_SH_L)
-        self.add_lexem(lambda w: w == ">>", TOK.BIT_SH_R)
+        self.add_lexem(lambda w: w == token_list["is_lower_or_equal"], TOK.LTE)
+        self.add_lexem(lambda w: w == token_list["is_greater_or_equal"], TOK.GTE)
+        self.add_lexem(lambda w: w == token_list["is_equal"], TOK.EQ)
+        self.add_lexem(lambda w: w == token_list["is_not_equal"], TOK.NEQ)
+        self.add_lexem(lambda w: w == token_list["is_and"], TOK.AND)
+        self.add_lexem(lambda w: w == token_list["is_or"], TOK.OR)
+        self.add_lexem(lambda w: w == token_list["is_not"], TOK.NOT)
+        self.add_lexem(lambda w: w == token_list["is_in"], TOK.IN)
         
+        self.add_lexem(lambda w: w == token_list["dot_equals"], TOK.DOT_EQ)
+        self.add_lexem(lambda w: w == token_list["plus_equals"], TOK.PLUS_EQ)
+        self.add_lexem(lambda w: w == token_list["minus_equals"], TOK.MINUS_EQ)
+        self.add_lexem(lambda w: w == token_list["mul_equals"], TOK.MUL_EQ)
+        self.add_lexem(lambda w: w == token_list["div_equals"], TOK.DIV_EQ)
+        self.add_lexem(lambda w: w == token_list["mod_equals"], TOK.MOD_EQ)
+        self.add_lexem(lambda w: w == token_list["pow_equals"], TOK.POW_EQ)
+        self.add_lexem(lambda w: w == token_list["bit_shift_left"], TOK.BIT_SH_L)
+        self.add_lexem(lambda w: w == token_list["bit_shift_right"], TOK.BIT_SH_R)
         
-        self.add_lexem(lambda w: w == "+", TOK.PLUS)
-        self.add_lexem(lambda w: w == "-", TOK.MINUS)
-        self.add_lexem(lambda w: w == "*", TOK.MUL)
-        self.add_lexem(lambda w: w == "/", TOK.DIV)
-        self.add_lexem(lambda w: w == "^", TOK.POW)
-        self.add_lexem(lambda w: w == "%", TOK.MOD)
-        self.add_lexem(lambda w: w == "<", TOK.LT)
-        self.add_lexem(lambda w: w == ">", TOK.GT)
-        self.add_lexem(lambda w: w == "&", TOK.BIT_AND)
-        self.add_lexem(lambda w: w == "|", TOK.BIT_OR)
-        self.add_lexem(lambda w: w == "~", TOK.BIT_NOT)
+        self.add_lexem(lambda w: w == token_list["equals"], TOK.EQUALS)
+        self.add_lexem(lambda w: w == token_list["plus"], TOK.PLUS)
+        self.add_lexem(lambda w: w == token_list["minus"], TOK.MINUS)
+        self.add_lexem(lambda w: w == token_list["mul"], TOK.MUL)
+        self.add_lexem(lambda w: w == token_list["div"], TOK.DIV)
+        self.add_lexem(lambda w: w == token_list["pow"], TOK.POW)
+        self.add_lexem(lambda w: w == token_list["mod"], TOK.MOD)
+        self.add_lexem(lambda w: w == token_list["is_lower"], TOK.LT)
+        self.add_lexem(lambda w: w == token_list["is_greater"], TOK.GT)
+        self.add_lexem(lambda w: w == token_list["bit_and"], TOK.BIT_AND)
+        self.add_lexem(lambda w: w == token_list["bit_or"], TOK.BIT_OR)
+        self.add_lexem(lambda w: w == token_list["bit_not"], TOK.BIT_NOT)
         
-        self.add_lexem(lambda w: w == "(", TOK.PARA_L)
-        self.add_lexem(lambda w: w == ")", TOK.PARA_R)
-        self.add_lexem(lambda w: w == "[", TOK.BRACK_L)
-        self.add_lexem(lambda w: w == "]", TOK.BRACK_R)
-        self.add_lexem(lambda w: w == "{", TOK.BRACE_L)
-        self.add_lexem(lambda w: w == "}", TOK.BRACE_R)
+        self.add_lexem(lambda w: 
+            len(w) >= len(token_list["string_escape_start"]) + len(token_list["string_escape_end"])
+            and w[:len(token_list["string_escape_start"])] == token_list["string_escape_start"]
+            and w[-len(token_list["string_escape_end"]):] == token_list["string_escape_end"]
+            , TOK.STR_T_ESC
+        )
         
-        self.add_lexem(lambda w: w == ",", TOK.COMMA)
-        self.add_lexem(lambda w: w == ":", TOK.COLON)
-        self.add_lexem(lambda w: w == ";", TOK.SEMI)
-        self.add_lexem(lambda w: w == ".", TOK.DOT)
-        self.add_lexem(lambda w: w == "=", TOK.EQUALS)
+        self.add_lexem(lambda w: 
+            len(w) >= len(token_list["string_start"]) + len(token_list["string_end"])
+            and w[:len(token_list["string_start"])] == token_list["string_start"]
+            and w[-len(token_list["string_end"]):] == token_list["string_end"]
+            , TOK.STR_T
+        )
         
-        self.add_lexem(lambda w: len(w) >= 3 and w[0] == '\\' and w[1] == '"' and w[-1] == '"', TOK.STR)
-        self.add_lexem(lambda w: len(w) >= 2 and w[0] == '"' and w[-1] == '"', TOK.STR)
+        self.add_lexem(lambda w: len(w) > 0 and w.replace('.', '', 1).isdigit(), TOK.NUM_T)
         
-        self.add_lexem(lambda w: len(w) > 0 and w.replace('.', '', 1).isdigit(), TOK.NUM)
-        
-        self.add_lexem(lambda w: w == "and", TOK.AND)
-        self.add_lexem(lambda w: w == "or", TOK.OR)
-        self.add_lexem(lambda w: w == "not", TOK.NOT)
-        self.add_lexem(lambda w: w == "in", TOK.IN)
-        
-        self.add_lexem(lambda w: len(w)> 0 and w[0].isalpha()and all(c.isalnum()or c == '_' for c in w), TOK.ORD)
+        self.add_lexem(lambda w: len(w) > 0 and w[0].isalpha() and all(c.isalnum() or c == '_' for c in w), TOK.UNK)
         
         self.add_lexem(lambda w: w == "\\n", TOK.EOL)
         self.add_lexem(lambda w: w == "\\0", TOK.EOF)
+    
     
     def __init__(self, text: str):
         self.string = False
@@ -89,24 +89,36 @@ class Lexer():
                 if len(fin_text) > 0 and fin_text[-1] != ' ':
                     fin_text += ' '
             
-            elif l == '\\' and not self.escape:
+            elif (
+                text[ind + len(token_list["string_escape_start"])] == token_list["string_escape_start"] 
+                and not self.escape
+            ):
                 fin_text += l
                 self.escape = True
             
-            elif l == '"' and not self.string:
+            elif (
+                fin_text[ind][:-token_list["string_escape_end"]] == token_list["string_escape_end"] 
+                and self.escape
+            ):
+                fin_text += l
+                self.escape = False
+            
+            elif (
+                text[ind + len(token_list["string_start"])] == token_list["string_start"]
+                and not self.string
+            ):
                 fin_text += l
                 self.string = True
+                
+            elif (
+                fin_text[ind][:-token_list["string_end"]] == token_list["string_end"] 
+                and self.string
+            ):
+                fin_text += l
+                self.string = False
             
-            elif self.string and self.escape:
+            elif self.string:
                 fin_text += l
-                if l == '"':
-                    self.string = False
-                    self.escape = False
-                    
-            elif self.string and not self.escape:
-                fin_text += l
-                if l == '"':
-                    self.string = False
                     
             elif l == '\t' and not self.string:
                 if len(fin_text) > 0 and fin_text[-1] not in (' ', '\t'):
@@ -117,10 +129,7 @@ class Lexer():
                     fin_text += l
                     
             elif not l.isalnum() and l != "_":
-                if ind + 1 < len(text) and (l + text[ind + 1]) in (
-                    "<=", ">=", "==", "!=", ".=",
-                    "+=", "-=", "*=", "/=", "%=", "^=", "<<", ">>"
-                ):
+                if ind + 1 < len(text) and (l + text[ind + 1]) in non_alnum_tokens:
                     if len(fin_text) > 0 and fin_text[-1] != ' ':
                         fin_text += ' '
                     fin_text += l + text[ind + 1]
@@ -171,13 +180,23 @@ class Lexer():
             return self.curr_word
 
         while self.curr_char != ' ' and self.curr_char != '\n' and self.curr_char != "\0":
-            if self.curr_char == '"':
+            if (
+                self.curr_word[:-token_list["string_start"]] == token_list["string_start"] 
+                or self.curr_word[:-token_list["string_escape_start"]] == token_list["string_escape_start"]
+            ):
                 self.curr_word += self.curr_char
                 self.advance()
-                while self.curr_char != '"' and self.curr_char != '\0':
+                while ((
+                        self.curr_word[:-token_list["string_end"]] == token_list["string_end"] 
+                        or self.curr_word[:-token_list["string_escape_end"]] == token_list["string_escape_end"]
+                    )and self.curr_char != '\0'
+                ):
                     self.curr_word += self.curr_char
                     self.advance()
-                if self.curr_char == '"':
+                
+                if (self.curr_word[:-token_list["string_start"]] == token_list["string_start"] 
+                    or self.curr_word[:-token_list["string_escape_start"]] == token_list["string_escape_start"]
+                ):
                     self.curr_word += self.curr_char
                     self.advance()
                 break

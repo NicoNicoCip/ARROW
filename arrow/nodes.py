@@ -26,7 +26,7 @@ class NodeDeclare():
         args_str = ", ".join([a.to_string() for a in self.args])
         return f"({self.token.to_string()} {self.name.to_string()} {args_str})"
     
-class NodeFunDef():
+class NodeDef():
     def __init__(self, token: Token = None, name: Token = None, args: [NodeGroup | Node] = [], body = []):
         self.token = token
         self.name = name
@@ -36,7 +36,7 @@ class NodeFunDef():
     def to_string(self):
         args_str = ", ".join([a.to_string() for a in self.args])
         body_str = "\n".join([a.to_string() for a in self.body])
-        return f"({self.token.to_string()} ({self.name.to_string()} {args_str})\n{body_str}\nend )"
+        return f"({self.token.to_string()} ({self.name.to_string()} {args_str}) do\n{body_str}\nend )"
 
 class NodeCall():
     def __init__(self, token: Token = None, args: [NodeGroup | Node] = []):

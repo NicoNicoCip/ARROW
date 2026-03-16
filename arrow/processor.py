@@ -8,9 +8,11 @@ from . import state
 # processor
 class Processor():
     def __init__(self, text):
-        state.prelude = Prelude(Parser(Lexer(text)))
+        state.lexer = Lexer(text)
+        state.parser = Parser(state.lexer)
+        state.prelude = Prelude(state.parser)
         state.prelude.register_builtins()
-        self.parser = state.prelude.parser
+        self.parser = state.parser
         self.GLOBAL: Scope = Scope()
 
     
